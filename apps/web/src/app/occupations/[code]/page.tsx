@@ -15,17 +15,22 @@ const RIASEC: Record<string, string> = { R: "Realistic", I: "Investigative", A: 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** One sample is prerendered; the other ~3,000 occupation pages render on first visit and are cached. */
+/** The occupation for a URL segment; undefined (so a 404, not a 500) when the segment is not valid percent-encoding. */
+function occupationFor(segment: string) {
+  try { return escoOccupation(decodeURIComponent(segment)); } catch { return undefined; }
+}
+
 export function generateStaticParams() {
   return escoOccupations.slice(0, 1).map((o) => ({ code: o.code }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/occupations/[code]">): Promise<Metadata> {
-  const o = escoOccupation(decodeURIComponent((await params).code));
+  const o = occupationFor((await params).code);
   return o ? seo(`/occupations/${o.code}`, { title: `${cap(o.title)}: skills and career information`, description: o.description.slice(0, 160) }) : {};
 }
 
 async function OccupationContent({ params }: Pick<PageProps<"/occupations/[code]">, "params">) {
-  const o = escoOccupation(decodeURIComponent((await params).code));
+  const o = occupationFor((await params).code);
   if (!o) notFound();
   const unit = iscoGroup(o.isco);
   const onet = bestOnetFor(o.code, o.title, undefined, (x) => hasOnetEvidence(x.code)) ?? bestOnetFor(o.isco, o.title, undefined, (x) => hasOnetEvidence(x.code));

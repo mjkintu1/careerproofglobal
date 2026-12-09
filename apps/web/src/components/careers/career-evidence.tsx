@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { BarChart3, GraduationCap, Network } from "lucide-react";
-import { importanceLabel, onetEvidenceAttribution, type CareerEvidence } from "@careerproof/reference-data";
+import { escoOccupation, importanceLabel, onetEvidenceAttribution, type CareerEvidence } from "@careerproof/reference-data";
 
 function Source({ ev }: { ev: CareerEvidence }) {
   if (ev.match === "self") return <p className="text-xs text-ink-muted">O*NET data describe work in the United States; requirements differ by country. {onetEvidenceAttribution}</p>;
   return (
     <p className="text-xs text-ink-muted">
-      Linked to the ESCO occupation <Link href={`/occupations/${ev.esco}`}>{ev.escoTitle}</Link>
+      Linked to the ESCO occupation {escoOccupation(ev.esco) ? <Link href={`/occupations/${ev.esco}`}>{ev.escoTitle}</Link> : ev.escoTitle}
       {ev.onet && <> and the O*NET profile <a href={`https://www.onetonline.org/link/summary/${ev.onet.code}`}>{ev.onet.title}</a> through the official ESCO to O*NET crosswalk</>}.
       {" "}O*NET data describe work in the United States; requirements differ by country. {onetEvidenceAttribution}
     </p>

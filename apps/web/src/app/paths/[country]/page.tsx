@@ -3,7 +3,7 @@ import { seo } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { careerGraphData } from "@careerproof/sample-data";
-import { countryOptions, PathsPage } from "@/components/paths/paths-page";
+import { countryOptions, PathsPage, plannerIndexable } from "@/components/paths/paths-page";
 
 const options = countryOptions(careerGraphData.locations);
 const find = (code: string) => options.find((c) => c.code === code.toUpperCase());
@@ -18,6 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/paths/[country]">
   return seo(c ? `/paths/${c.code.toLowerCase()}` : "/paths", {
     title: c ? `Career path planner: ${c.name}` : "Career path planner",
     description: c ? `Plan a route to any career in ${c.name}, with official pay by occupation group and the qualifications in between.` : undefined,
+    ...(c && !plannerIndexable(c.code) ? { robots: { index: false, follow: true } } : {}),
   });
 }
 

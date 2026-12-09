@@ -5,6 +5,7 @@ import { careerGraphData } from "@careerproof/sample-data";
 import { Container } from "@/components/container";
 import { PageBand } from "@/components/page-band";
 import { CoverageTable, type CoverageRow } from "@/components/pay/coverage-table";
+import { countryOptions } from "@/components/paths/paths-page";
 
 export const metadata: Metadata = seo("/pay-coverage", {
   title: "Pay data coverage by country",
@@ -12,10 +13,11 @@ export const metadata: Metadata = seo("/pay-coverage", {
 });
 
 export default function Page() {
+  const planner = new Set(countryOptions(careerGraphData.locations).map((c) => c.code));
   const rows: CoverageRow[] = careerGraphData.locations.map((l) => {
     const c = payCoverage(l.code);
     const tiers = [c.occupationLevel, c.publicScales, c.legalMinimum, c.groupAverages, c.worldBank, c.unitedNations].filter(Boolean).length;
-    return { ...c, name: l.name, code: l.code, tiers };
+    return { ...c, name: l.name, code: l.code, tiers, planner: planner.has(l.code) };
   }).sort((a, b) => b.tiers - a.tiers || a.name.localeCompare(b.name));
   const count = (f: (r: CoverageRow) => unknown) => rows.filter(f).length;
 

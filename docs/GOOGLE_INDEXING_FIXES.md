@@ -8,6 +8,14 @@ The browser used for this check is signed in to a Google account without access 
 the example URLs Google lists under each reason were not read. Each cause below is matched to the
 reason it explains; check against Search Console's own examples before closing a fix.
 
+## Status (9 December 2026)
+Built on this branch: R1, R2, R3 and R5, plus `noindex, follow` on country admission pages that have no
+UNESCO entry data or school structure (they were already left out of the sitemap). Checked on a local
+production build: the link crawl finds no broken links (was 75); all 1,724 non-ESCO sitemap URLs and 300
+sampled ESCO URLs return 200, are self-canonical and indexable; `/sitemap.xml` is now an index of
+`/sitemaps/{core,careers,occupations-isco,occupations-esco,institutions}.xml`, so the address already
+submitted in Search Console keeps working. R4 (Vercel setting) and R7 (Search Console) are for the team.
+
 ## The report at a glance
 
 | Reason | Pages | Verdict |

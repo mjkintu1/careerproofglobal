@@ -7,6 +7,7 @@ import crosswalk from "./snapshots/esco-onet-crosswalk.json";
 import knowledgeSnap from "./snapshots/onet-knowledge-related.json";
 import onetSnap from "./snapshots/onet-occupations.json";
 import subjectSnap from "./school-subjects.json";
+import { escoOccupation } from "./catalogue";
 
 export interface SchoolSubject { slug: string; name: string; group: string; isced: string[]; onet: string[]; exams?: Record<string, string[]> }
 export const schoolSubjects = subjectSnap.subjects as SchoolSubject[];
@@ -24,7 +25,8 @@ const onetTitles = onetSnap.occupations as Record<string, { title: string; jobZo
 /** O*NET code -> ESCO occupation codes (inverse of the official crosswalk; ESCO codes contain a dot). */
 const escoByOnet = new Map<string, string[]>();
 for (const [esco, socs] of Object.entries(crosswalk.map as Record<string, string[]>)) {
-  if (!esco.includes(".")) continue;
+  // Skip ESCO codes missing from our snapshot: they have no page, so a link would be a 404.
+  if (!esco.includes(".") || !escoOccupation(esco)) continue;
   for (const soc of socs) escoByOnet.set(soc, [...(escoByOnet.get(soc) ?? []), esco]);
 }
 

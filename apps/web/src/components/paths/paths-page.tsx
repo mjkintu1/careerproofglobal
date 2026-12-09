@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { earningsMeta, payCoverage } from "@careerproof/reference-data";
 import { careerGraphData } from "@careerproof/sample-data";
+import { hasLocalDetail } from "@/lib/careers";
 import { Container } from "@/components/container";
 import { PageBand } from "@/components/page-band";
 import { careerCard, networkStats, nodeOptions, type CareerCard } from "@/lib/path-network";
@@ -8,6 +9,15 @@ import { CountryCareers } from "./country-careers";
 import { PathStudio } from "./path-studio";
 import { WbgScaleTable } from "@/components/pay/wbg-scale-table";
 
+
+/**
+ * Country planner pages worth a place in search: countries with local detail (exams and pathways)
+ * or official pay by occupation. The rest work the same for students but say little that the main
+ * planner does not, so they are `noindex, follow`.
+ */
+export function plannerIndexable(code: string): boolean {
+  return hasLocalDetail(code.toLowerCase()) || Boolean(payCoverage(code).occupationLevel);
+}
 
 export function countryOptions(all: { code: string; name: string }[]): { code: string; name: string }[] {
   // Any official pay source counts: occupation-level data, public scales, minimum wage,

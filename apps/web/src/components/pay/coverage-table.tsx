@@ -6,7 +6,8 @@ import { Check, Minus } from "lucide-react";
 import type { PayCoverage } from "@careerproof/reference-data";
 import { CountryFilterInput, matchesCountry } from "@/components/country-search";
 
-export interface CoverageRow extends PayCoverage { code: string; name: string; tiers: number }
+/** `planner`: the country has a planner page (any official pay source); only those are linked. */
+export interface CoverageRow extends PayCoverage { code: string; name: string; tiers: number; planner: boolean }
 
 const Yes = ({ text }: { text?: string | null }) => (
   <span className="inline-flex items-center gap-1 text-emerald-800"><Check aria-hidden className="h-4 w-4" />{text ? <span className="text-xs">{text}</span> : <span className="sr-only">Yes</span>}</span>
@@ -40,7 +41,7 @@ export function CoverageTable({ rows }: { rows: CoverageRow[] }) {
           <tbody>
             {shown.map((r) => (
               <tr key={r.country} className="border-t border-border">
-                <th scope="row" className="px-3 py-2 text-left font-semibold"><Link href={`/paths/${r.country.toLowerCase()}`}>{r.name}</Link></th>
+                <th scope="row" className="px-3 py-2 text-left font-semibold">{r.planner ? <Link href={`/paths/${r.country.toLowerCase()}`}>{r.name}</Link> : r.name}</th>
                 <td className="px-3 py-2">{r.occupationLevel ? <Yes text={r.occupationLevel} /> : <No />}</td>
                 <td className="px-3 py-2">{r.publicScales ? <Yes text={r.publicScales} /> : <No />}</td>
                 <td className="px-3 py-2">{r.legalMinimum ? <Yes text={`${r.legalMinimum.kind}, ${r.legalMinimum.year}`} /> : <No />}</td>
